@@ -8,7 +8,7 @@ mod movie;
 mod series;
 
 use clap::{Parser, ValueEnum};
-use std::io;
+use std::{fs, io};
 
 #[derive(Parser)]
 struct Cli {
@@ -48,10 +48,17 @@ enum Commands {
     Movie,
 }
 
-fn main() {
-    let path = "database.db";
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let unique_id: i64;
-    databse::db_setup(path).expect("!Create");
+    let name = "mnemosyne";
+    let mut path = dirs::config_dir().ok_or("No system config file")?;
+    path.push(name);
+    fs::create_dir_all(&path)?;
+
+    let data = "database.db";
+    path.push(data);
+    let database_path: &str = path.to_str().unwrap();
+    databse::db_setup(database_path).expect("!Create");
     let cli = Cli::parse();
     if let Some(op) = cli.add {
         match op {
@@ -210,6 +217,7 @@ fn main() {
             Commands::Movie => movie::order().expect("Movie !Displayed"),
         }
     }
+    Ok(())
 }
 
 pub fn input() -> String {
