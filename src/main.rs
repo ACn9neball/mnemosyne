@@ -8,6 +8,7 @@ mod movie;
 mod series;
 
 use clap::{Parser, ValueEnum};
+use rusqlite::Connection;
 use std::{fs, io};
 
 #[derive(Parser)]
@@ -35,6 +36,9 @@ struct Cli {
 
     #[arg(short, long, value_enum)]
     order: Option<Commands>,
+
+    #[arg(short, long, value_enum)]
+    episode: Option<Commands>,
 }
 
 #[derive(ValueEnum, Clone)]
@@ -216,6 +220,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Commands::Comic => comic::order().expect("Comic !Displayed"),
             Commands::Movie => movie::order().expect("Movie !Displayed"),
         }
+    } else if let Some(op) = cli.episode {
+        match op {
+            Commands::All => println!("Error"),
+            Commands::Anime => {
+                println!("Unique_ID");
+                let id = input().parse().expect("!Integer");
+                anime::episode(id).expect("");
+            }
+            Commands::Manga => {
+                println!("Unique_ID");
+                let id = input().parse().expect("!Integer");
+                manga::chapter(id).expect("");
+            }
+            Commands::Series => {
+                println!("Unique_ID");
+                let id = input().parse().expect("!Integer");
+                series::episode(id).expect("");
+            }
+            Commands::Cartoon => {
+                println!("Unique_ID");
+                let id = input().parse().expect("!Integer");
+                cartoon::episode(id).expect("");
+            }
+            Commands::Comic => {
+                println!("Unique_ID");
+                let id = input().parse().expect("!Integer");
+                comic::chapter(id).expect("");
+            }
+            Commands::Movie => println!("Error"),
+        }
     }
     Ok(())
 }
@@ -225,4 +259,17 @@ pub fn input() -> String {
     io::stdin().read_line(&mut value).expect("Failed");
 
     return value.trim().parse().unwrap();
+}
+
+pub fn conn() -> Connection {
+    let name = "mnemosyne";
+    let mut path = dirs::config_dir().ok_or("No system config file").unwrap();
+    path.push(name);
+    fs::create_dir_all(&path).unwrap();
+
+    let data = "database.db";
+    path.push(data);
+    let db: &str = path.to_str().unwrap();
+    let c = Connection::open(db).unwrap();
+    return c;
 }

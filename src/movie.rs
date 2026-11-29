@@ -1,7 +1,8 @@
+use crate::{conn, input};
 use chrono::prelude::*;
 use cli_table::*;
-use rusqlite::{Connection, Result};
-use std::{error::Error, fs, io};
+use rusqlite::Result;
+use std::error::Error;
 
 #[derive(Debug)]
 struct Main {
@@ -289,24 +290,4 @@ pub fn order() -> Result<(), Box<dyn Error>> {
     print_stdout(table)?;
 
     Ok(())
-}
-
-fn input() -> String {
-    let mut value: String = String::new();
-    io::stdin().read_line(&mut value).expect("Failed");
-
-    return value.trim().parse().unwrap();
-}
-
-fn conn() -> Connection {
-    let name = "mnemosyne";
-    let mut path = dirs::config_dir().ok_or("No system config file").unwrap();
-    path.push(name);
-    fs::create_dir_all(&path).unwrap();
-
-    let data = "database.db";
-    path.push(data);
-    let db: &str = path.to_str().unwrap();
-    let c = Connection::open(db).unwrap();
-    return c;
 }

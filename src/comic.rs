@@ -1,7 +1,8 @@
+use crate::{conn, input};
 use chrono::prelude::*;
 use cli_table::*;
-use rusqlite::{Connection, Result};
-use std::{error::Error, fs, io};
+use rusqlite::Result;
+use std::error::Error;
 
 #[derive(Debug)]
 struct Main {
@@ -89,7 +90,7 @@ pub fn view(id: i64) -> Result<()> {
         if id == unique_id {
             println!("Title: {}", c.title);
             println!("Year: {}", c.year.to_string());
-            println!("Episode: {}", c.chapter);
+            println!("chapter: {}", c.chapter);
             println!("Completed: {}", c.completed);
             println!("Date: {}", c.date);
             println!("Unique_ID: {}", c.unique_id.to_string());
@@ -341,22 +342,83 @@ pub fn order() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn input() -> String {
-    let mut value: String = String::new();
-    io::stdin().read_line(&mut value).expect("Failed");
+pub fn chapter(id: i64) -> Result<()> {
+    let c = conn();
+    println!("How many chapters to add");
+    let additions: i32 = input().parse().expect("!Integer");
+    let chapter = update_chapter(additions, id);
+    let current_date: DateTime<Local> = Local::now();
+    let date = current_date.format("%Y/%m/%d/%H/%M/%S").to_string();
+    c.execute(
+        "UPDATE comic SET 
+        chapter = COALESCE(NULLIF(?2, ''), chapter), 
+        date = COALESCE(NULLIF(?3, ''), date) 
+    WHERE id = ?1",
+        (id, &chapter, &date),
+    )?;
+    println!("Updated!");
 
-    return value.trim().parse().unwrap();
+    Ok(())
 }
 
-fn conn() -> Connection {
-    let name = "mnemosyne";
-    let mut path = dirs::config_dir().ok_or("No system config file").unwrap();
-    path.push(name);
-    fs::create_dir_all(&path).unwrap();
+fn get_chapter(id: i64) -> Result<String, Box<dyn Error>> {
+    let mut chapter = String::new();
+    let c = conn();
+    let mut stmt = c.prepare("SELECT chapter FROM comic WHERE id = ?1")?;
 
-    let data = "database.db";
-    path.push(data);
-    let db: &str = path.to_str().unwrap();
-    let c = Connection::open(db).unwrap();
-    return c;
+    let rows = stmt.query_map([id], |row| row.get::<_, String>(0))?;
+
+    for row in rows {
+        chapter = row?;
+    }
+
+    Ok(chapter)
+}
+
+fn update_chapter(number: i32, id: i64) -> String {
+    let current_chapter = get_chapter(id).unwrap();
+    let mut chars: Vec<char> = current_chapter.chars().collect();
+    let mut count = 0;
+    let mut add = 0;
+    let mut chapter = String::new();
+    chars.reverse();
+    for c in &chars {
+        if c.is_numeric() {
+            chapter = format!("{} {}", chapter, c);
+            count -= 1;
+        } else {
+            break;
+        }
+    }
+    chars.reverse();
+    while count != 0 {
+        chars.pop();
+        count += 1;
+    }
+    let mut numbers: Vec<i32> = chapter
+        .split_whitespace()
+        .filter_map(|s| s.parse().ok())
+        .collect();
+    for n in 0..numbers.len() {
+        let add_here = if n == 0 { number as i32 } else { 0 };
+        let value = numbers[n] + add_here + add;
+        if value < 10 {
+            numbers[n] = value;
+            add = 0;
+            break;
+        } else {
+            numbers[n] = value % 10;
+            add = value / 10;
+        }
+    }
+    while add > 0 {
+        numbers.push(add % 10);
+        add /= 10;
+    }
+
+    numbers.reverse();
+    let before: String = chars.into_iter().collect();
+    let after: String = numbers.iter().map(|n| n.to_string()).collect();
+    let new_chapter = format!("{}{}", before, after);
+    new_chapter
 }
