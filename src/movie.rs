@@ -1,9 +1,8 @@
-const DB: &str = "database.db";
-
+use crate::{conn, input};
 use chrono::prelude::*;
 use cli_table::*;
-use rusqlite::{Connection, Result};
-use std::{error::Error, io};
+use rusqlite::Result;
+use std::error::Error;
 
 #[derive(Debug)]
 struct Main {
@@ -21,7 +20,7 @@ struct Movie {
 }
 
 pub fn add() -> Result<()> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     println!("New [Y/n]");
     let new: String = input();
     let unique_id: i64;
@@ -77,7 +76,7 @@ pub fn add() -> Result<()> {
 }
 
 pub fn view(id: i64) -> Result<()> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     let mut movie_table = c.prepare(
         "SELECT movie.*, main.title FROM movie JOIN main ON movie.unique_id = main.unique_id",
     )?;
@@ -107,7 +106,7 @@ pub fn view(id: i64) -> Result<()> {
 }
 
 pub fn update(id: i64) -> Result<()> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     println!("Year");
     let year: i32 = input().parse().unwrap_or(0);
     println!("Audio [j/e/b/o]");
@@ -151,7 +150,7 @@ pub fn update(id: i64) -> Result<()> {
 }
 
 pub fn remove(id: i64) -> Result<()> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     c.execute("DELETE FROM movie WHERE id = ?1", (id,))?;
     println!("{} removed!", id);
 
@@ -159,7 +158,7 @@ pub fn remove(id: i64) -> Result<()> {
 }
 
 pub fn display() -> Result<(), Box<dyn Error>> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     let mut all = c.prepare(
         "SELECT movie.*, main.title FROM movie JOIN main ON movie.unique_id = main.unique_id",
     )?;
@@ -202,7 +201,7 @@ pub fn display() -> Result<(), Box<dyn Error>> {
 }
 
 pub fn search() -> Result<(), Box<dyn Error>> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     println!("Movie Title");
     let value = input();
     let mut all = c.prepare(
@@ -249,7 +248,7 @@ pub fn search() -> Result<(), Box<dyn Error>> {
 }
 
 pub fn order() -> Result<(), Box<dyn Error>> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     let mut all = c.prepare(
         "SELECT movie.*, main.title FROM movie JOIN main ON movie.unique_id = main.unique_id",
     )?;
@@ -291,11 +290,4 @@ pub fn order() -> Result<(), Box<dyn Error>> {
     print_stdout(table)?;
 
     Ok(())
-}
-
-fn input() -> String {
-    let mut value: String = String::new();
-    io::stdin().read_line(&mut value).expect("Failed");
-
-    return value.trim().parse().unwrap();
 }

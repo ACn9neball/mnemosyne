@@ -1,8 +1,7 @@
-const DB: &str = "database.db";
-
+use crate::{conn, input};
 use cli_table::*;
-use rusqlite::{Connection, Result};
-use std::{error::Error, io};
+use rusqlite::Result;
+use std::error::Error;
 
 #[derive(Debug)]
 struct Main {
@@ -11,7 +10,7 @@ struct Main {
 }
 
 pub fn update(id: i64) -> Result<()> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     println!("Title");
     let title: String = input();
     let main = Main {
@@ -28,7 +27,7 @@ pub fn update(id: i64) -> Result<()> {
 }
 
 pub fn display() -> Result<(), Box<dyn Error>> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     let mut all = c.prepare("SELECT * FROM main")?;
     let main_iter = all.query_map([], |row| {
         Ok(Main {
@@ -59,7 +58,7 @@ pub fn display() -> Result<(), Box<dyn Error>> {
 }
 
 pub fn search() -> Result<(), Box<dyn Error>> {
-    let c = Connection::open(DB)?;
+    let c = conn();
     println!("Title");
     let value = input();
     let mut all = c.prepare("SELECT * FROM main WHERE main.title LIKE ?1")?;
@@ -91,11 +90,4 @@ pub fn search() -> Result<(), Box<dyn Error>> {
     print_stdout(table)?;
 
     Ok(())
-}
-
-fn input() -> String {
-    let mut value: String = String::new();
-    io::stdin().read_line(&mut value).expect("Failed");
-
-    return value.trim().parse().unwrap();
 }
