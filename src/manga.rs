@@ -282,11 +282,19 @@ pub fn search() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-pub fn incomplete() -> Result<(), Box<dyn Error>> {
+pub fn incomplete(complete: bool) -> Result<(), Box<dyn Error>> {
     let c = conn();
-    let mut all = c.prepare(
+    let mut all;
+
+    if complete {
+        all = c.prepare(
         "SELECT manga.*, main.title FROM manga JOIN main ON manga.unique_id = main.unique_id WHERE manga.completed = 'No'",
     )?;
+    } else {
+        all = c.prepare(
+        "SELECT manga.*, main.title FROM manga JOIN main ON manga.unique_id = main.unique_id WHERE manga.completed = 'Yes'",
+    )?;
+    }
 
     let manga_iter = all.query_map([], |row| {
         Ok(Manga {

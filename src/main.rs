@@ -35,6 +35,9 @@ struct Cli {
     incomplete: Option<Commands>,
 
     #[arg(short, long, value_enum)]
+    complete: Option<Commands>,
+
+    #[arg(short, long, value_enum)]
     order: Option<Commands>,
 
     #[arg(short, long, value_enum)]
@@ -203,11 +206,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else if let Some(op) = cli.incomplete {
         match op {
             Commands::All => println!("Error"),
-            Commands::Anime => anime::incomplete().expect("Anime !Displayed"),
-            Commands::Manga => manga::incomplete().expect("Manga !Displayed"),
-            Commands::Series => series::incomplete().expect("Series !Displayed"),
-            Commands::Cartoon => cartoon::incomplete().expect("Cartoon !Displayed"),
-            Commands::Comic => comic::incomplete().expect("Comic !Displayed"),
+            Commands::Anime => anime::incomplete(true).expect("Anime !Displayed"),
+            Commands::Manga => manga::incomplete(true).expect("Manga !Displayed"),
+            Commands::Series => series::incomplete(true).expect("Series !Displayed"),
+            Commands::Cartoon => cartoon::incomplete(true).expect("Cartoon !Displayed"),
+            Commands::Comic => comic::incomplete(true).expect("Comic !Displayed"),
             Commands::Movie => println!("Function does not exist"),
         }
     } else if let Some(op) = cli.display {
@@ -249,6 +252,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 comic::chapter(id).expect("");
             }
             Commands::Movie => println!("Error"),
+        }
+    } else if let Some(op) = cli.complete {
+        match op {
+            Commands::All => println!("Error"),
+            Commands::Anime => anime::incomplete(false).expect("Anime !Displayed"),
+            Commands::Manga => manga::incomplete(false).expect("Manga !Displayed"),
+            Commands::Series => series::incomplete(false).expect("Series !Displayed"),
+            Commands::Cartoon => cartoon::incomplete(false).expect("Cartoon !Displayed"),
+            Commands::Comic => comic::incomplete(false).expect("Comic !Displayed"),
+            Commands::Movie => println!("Function does not exist"),
         }
     }
     Ok(())

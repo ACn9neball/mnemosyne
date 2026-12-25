@@ -181,6 +181,7 @@ pub fn display() -> Result<(), Box<dyn Error>> {
             m.audio.cell(),
             m.year.cell(),
             m.date.cell(),
+            m.unique_id.cell(),
         ]);
     }
 
@@ -190,8 +191,9 @@ pub fn display() -> Result<(), Box<dyn Error>> {
             "ID".cell().bold(true),
             "TITLE".cell().bold(true),
             "AUDIO".cell().bold(true),
-            "Year".cell().bold(true),
+            "YEAR".cell().bold(true),
             "DATE".cell().bold(true),
+            "UNIQUE_ID".cell().bold(true),
         ])
         .bold(true);
 
@@ -273,6 +275,7 @@ pub fn order() -> Result<(), Box<dyn Error>> {
             m.audio.cell(),
             m.year.cell(),
             m.date.cell(),
+            m.unique_id.cell(),
         ]);
     }
 
@@ -282,8 +285,9 @@ pub fn order() -> Result<(), Box<dyn Error>> {
             "ID".cell().bold(true),
             "TITLE".cell().bold(true),
             "AUDIO".cell().bold(true),
-            "Year".cell().bold(true),
+            "YEAR".cell().bold(true),
             "DATE".cell().bold(true),
+            "UNIQUE_ID".cell().bold(true),
         ])
         .bold(true);
 
